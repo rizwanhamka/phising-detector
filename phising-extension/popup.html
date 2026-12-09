@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Poppins:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css" />
@@ -17,14 +17,14 @@
     <main class="popup">
       <header class="header">
         <div class="header-left">
-          <div id="domain" class="domain-eyebrow">Checking tab...</div>
-          <h1 id="verdict-title" class="verdict-title">Scanning</h1>
+          <div id="domain" class="domain-eyebrow">Mengecek tab…</div>
+          <h1 id="verdict-title" class="verdict-title">Memeriksa…</h1>
         </div>
         <button
           id="rescan-btn"
           class="rescan-btn"
           type="button"
-          aria-label="Rescan URL"
+          aria-label="Cek ulang link"
         >
           <svg
             class="rescan-icon"
@@ -42,17 +42,17 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span>Rescan</span>
+          <span>Cek ulang</span>
         </button>
       </header>
 
       <section id="hero-card" class="hero hero--neutral" aria-live="polite">
         <div class="hero-top">
-          <span id="hero-title" class="hero-title">Analyzing URL</span>
+          <span id="hero-title" class="hero-title">Puffi lagi memeriksa</span>
           <span id="hero-score" class="hero-score">—</span>
         </div>
         <p id="hero-copy" class="hero-copy">
-          Extracting 30 URL features and running ensemble model prediction...
+          Membaca 30 ciri link dan menghitung peluang phishing…
         </p>
         <div class="hero-footer">
           <div id="hero-url" class="hero-url">—</div>
@@ -70,7 +70,7 @@
       </section>
 
       <section class="timeline-section">
-        <h2 id="section-label" class="section-label">SECURITY CHECKS</h2>
+        <h2 id="section-label" class="section-label">TAHAP PEMERIKSAAN</h2>
         <div id="timeline-list" class="timeline-list"></div>
       </section>
 
@@ -81,11 +81,11 @@
           id="manual-url-input"
           class="manual-input"
           type="text"
-          placeholder="Check another URL..."
-          aria-label="Enter a URL to scan"
+          placeholder="Tempel link lain di sini…"
+          aria-label="Link yang mau diperiksa"
         />
         <button id="manual-scan-btn" class="manual-scan-btn" type="submit">
-          Scan
+          Periksa
         </button>
       </form>
     </main>

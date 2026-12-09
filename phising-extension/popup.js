@@ -1,59 +1,64 @@
 const API_URL = "http://127.0.0.1:5001/predict";
 
+const puffi = (name, alt) =>
+  `<img src="puffi/puffi-${name}.svg" alt="${alt}" width="60" height="60">`;
+
 const ICONS = {
-  safe: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12.2L11.2 14.4L15.5 9.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  danger: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-  loading: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3V6M12 18V21M4.93 4.93L7.05 7.05M16.95 16.95L19.07 19.07M3 12H6M18 12H21M4.93 19.07L7.05 16.95M16.95 7.05L19.07 4.93" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  safe: puffi("senang", "Puffi senang"),
+  danger: puffi("kaget", "Puffi kaget"),
+  loading: puffi("selidik", "Puffi sedang memeriksa"),
+  idle: puffi("detektif", "Puffi siap memeriksa"),
+  error: puffi("bingung", "Puffi bingung"),
 };
 
 const FEATURE_INFO = {
   having_ip_address: {
-    title: "IP Address in Hostname",
-    desc: "Uses a raw IP address instead of a registered domain",
+    title: "Memakai alamat IP",
+    desc: "Link berupa deretan angka IP, bukan nama domain",
   },
   url_length: {
-    title: "Unusually Long URL",
-    desc: "Excessive URL length often hides redirect parameters",
+    title: "URL terlalu panjang",
+    desc: "URL panjang sering dipakai untuk menyembunyikan domain asli",
   },
   shortining_service: {
-    title: "URL Shortener Detected",
-    desc: "Shortened link masks the real destination address",
+    title: "Memakai penyingkat link",
+    desc: "Link disingkat sehingga tujuan aslinya tersembunyi",
   },
   having_at_symbol: {
-    title: "Contains @ Symbol",
-    desc: "Browsers ignore text before @ to disguise the host",
+    title: "Ada simbol @ di link",
+    desc: "Browser mengabaikan teks sebelum @, jadi tujuan aslinya bisa berbeda",
   },
   double_slash_redirecting: {
-    title: "Double-Slash Redirect",
-    desc: "Unexpected // in path may redirect to another site",
+    title: "Ada \"//\" di tengah link",
+    desc: "Tanda // di tengah link bisa mengalihkan ke situs lain",
   },
   prefix_suffix: {
-    title: "Hyphenated Domain",
-    desc: "Dash in domain name is commonly used to spoof brands",
+    title: "Ada tanda hubung di domain",
+    desc: "Situs tiruan suka meniru merek dengan tanda \"-\"",
   },
   having_sub_domain: {
-    title: "Excessive Subdomains",
-    desc: "Multiple nested subdomains mimic legitimate domains",
+    title: "Subdomain berlapis",
+    desc: "Banyak tingkat subdomain bisa menyamarkan domain aslinya",
   },
   sslfinal_state: {
-    title: "Unverified SSL Certificate",
-    desc: "No trusted HTTPS certificate issuer could be verified",
+    title: "Sertifikat HTTPS bermasalah",
+    desc: "Koneksi aman gagal dibuat atau penerbitnya tidak dikenal",
   },
   https_token: {
-    title: "Misleading HTTPS Token",
-    desc: "Domain contains 'https' text to appear trustworthy",
+    title: "Kata \"https\" palsu di domain",
+    desc: "Domain menyelipkan kata https supaya terlihat aman",
   },
   request_url: {
-    title: "Credential-Phishing Keywords",
-    desc: "URL contains sensitive terms like login, verify, or banking",
+    title: "Banyak kata pemancing",
+    desc: "Ada kata seperti login, verify, atau banking di dalam link",
   },
   abnormal_url: {
-    title: "Abnormal URL Structure",
-    desc: "Hostname does not match the expected URL format",
+    title: "Susunan URL janggal",
+    desc: "Nama domain tidak cocok dengan format URL yang wajar",
   },
   dnsrecord: {
-    title: "Missing DNS Record",
-    desc: "Domain could not be resolved via DNS lookup",
+    title: "Domain tidak ditemukan",
+    desc: "Alamatnya tidak terdaftar di DNS",
   },
 };
 
@@ -88,7 +93,7 @@ function extractHostname(rawUrl) {
     const u = new URL(normalized);
     return u.hostname.replace(/^www\./, "") || rawUrl;
   } catch {
-    return rawUrl || "Unknown URL";
+    return rawUrl || "URL tidak dikenal";
   }
 }
 
@@ -151,23 +156,23 @@ function setLoadingState(url) {
   setHeroTone("neutral");
 
   els.domain.textContent = extractHostname(url);
-  els.verdictTitle.textContent = "Scanning";
-  els.heroTitle.textContent = "Analyzing URL";
+  els.verdictTitle.textContent = "Memeriksa…";
+  els.heroTitle.textContent = "Puffi lagi memeriksa";
   els.heroScore.textContent = "...";
   els.heroCopy.textContent =
-    "Extracting URL features and running ML ensemble prediction.";
+    "Membaca ciri-ciri link dan menghitung peluang phishing.";
   els.heroUrl.textContent = url;
   els.statusSquircle.innerHTML = ICONS.loading;
-  els.sectionLabel.textContent = "SECURITY CHECKS";
+  els.sectionLabel.textContent = "TAHAP PEMERIKSAAN";
 
   renderTimeline([
     {
-      title: "Inspecting URL & SSL",
-      desc: "Checking hostname structure, DNS record, and certificate.",
+      title: "Memeriksa URL & sertifikat",
+      desc: "Mengecek susunan domain, DNS, dan sertifikat HTTPS.",
     },
     {
-      title: "Running ML Ensemble",
-      desc: "Evaluating 30 features via Flask API on localhost:5001.",
+      title: "Menjalankan model machine learning",
+      desc: "Menilai 30 ciri link lewat Flask API di localhost:5001.",
     },
   ]);
 }
@@ -177,24 +182,24 @@ function renderInternalPageState(url) {
   els.rescanBtn.classList.remove("is-loading");
   setHeroTone("neutral");
 
-  els.domain.textContent = "Browser page";
-  els.verdictTitle.textContent = "Ready to Scan";
-  els.heroTitle.textContent = "Internal Browser Page";
+  els.domain.textContent = "Halaman browser";
+  els.verdictTitle.textContent = "Siap memeriksa";
+  els.heroTitle.textContent = "Halaman bawaan browser";
   els.heroScore.textContent = "—";
   els.heroCopy.textContent =
-    "Open any website or type a URL below to check it for phishing signals.";
-  els.heroUrl.textContent = url || "No active webpage";
-  els.statusSquircle.innerHTML = ICONS.safe;
-  els.sectionLabel.textContent = "HOW IT WORKS";
+    "Buka situs apa saja atau tempel link di bawah untuk dicek.";
+  els.heroUrl.textContent = url || "Tidak ada halaman aktif";
+  els.statusSquircle.innerHTML = ICONS.idle;
+  els.sectionLabel.textContent = "CARA KERJA";
 
   renderTimeline([
     {
-      title: "Automatic Tab Protection",
-      desc: "Every website you visit is scanned automatically in real time.",
+      title: "Cek otomatis tiap tab",
+      desc: "Setiap situs yang kamu buka langsung diperiksa.",
     },
     {
-      title: "Manual URL Testing",
-      desc: "Paste any suspicious link below to test without visiting it.",
+      title: "Cek link manual",
+      desc: "Tempel link mencurigakan di bawah tanpa perlu membukanya.",
     },
   ]);
 }
@@ -204,7 +209,7 @@ function renderResult(data) {
   els.rescanBtn.classList.remove("is-loading");
 
   const confidence =
-    typeof data.confidence === "number" ? `${data.confidence.toFixed(1)}% risk` : "—";
+    typeof data.confidence === "number" ? `${data.confidence.toFixed(1)}% risiko` : "—";
   const suspicious = Array.isArray(data.suspicious_features)
     ? data.suspicious_features
     : [];
@@ -216,12 +221,12 @@ function renderResult(data) {
 
   if (data.is_phishing || data.risk_level === "HIGH") {
     setHeroTone("danger");
-    els.verdictTitle.textContent = "Phishing Risk";
-    els.heroTitle.textContent = "High Risk Detected";
+    els.verdictTitle.textContent = "Awas, phishing!";
+    els.heroTitle.textContent = "Risiko tinggi";
     els.heroCopy.textContent =
-      "Do not enter passwords, OTPs, or payment details on this page.";
+      "Jangan isi password, OTP, atau data kartu di halaman ini.";
     els.statusSquircle.innerHTML = ICONS.danger;
-    els.sectionLabel.textContent = `SUSPICIOUS SIGNALS (${suspicious.length})`;
+    els.sectionLabel.textContent = `CIRI MENCURIGAKAN (${suspicious.length})`;
 
     if (suspicious.length > 0) {
       renderTimeline(
@@ -229,7 +234,7 @@ function renderResult(data) {
           const info = FEATURE_INFO[key];
           return {
             title: info ? info.title : key.replace(/_/g, " "),
-            desc: info ? info.desc : "Flagged as a suspicious phishing indicator",
+            desc: info ? info.desc : "Ditandai sebagai ciri phishing",
             key,
           };
         }),
@@ -237,8 +242,8 @@ function renderResult(data) {
     } else {
       renderTimeline([
         {
-          title: "High Phishing Probability",
-          desc: "Ensemble model classified this URL pattern as phishing.",
+          title: "Peluang phishing tinggi",
+          desc: "Model menilai pola link ini sebagai phishing.",
         },
       ]);
     }
@@ -247,14 +252,14 @@ function renderResult(data) {
 
   if (data.risk_level === "MEDIUM") {
     setHeroTone("warning");
-    els.verdictTitle.textContent = "Use Caution";
-    els.heroTitle.textContent = "Medium Risk";
+    els.verdictTitle.textContent = "Hati-hati";
+    els.heroTitle.textContent = "Risiko sedang";
     els.heroCopy.textContent =
-      "Some unusual patterns were found. Verify the domain before signing in.";
+      "Ada pola yang janggal. Cek lagi domainnya sebelum login.";
     els.statusSquircle.innerHTML = ICONS.danger;
     els.sectionLabel.textContent =
       suspicious.length > 0
-        ? `SUSPICIOUS SIGNALS (${suspicious.length})`
+        ? `CIRI MENCURIGAKAN (${suspicious.length})`
         : "SECURITY CHECKS";
 
     const items =
@@ -263,14 +268,14 @@ function renderResult(data) {
             const info = FEATURE_INFO[key];
             return {
               title: info ? info.title : key.replace(/_/g, " "),
-              desc: info ? info.desc : "Flagged as a suspicious indicator",
+              desc: info ? info.desc : "Ditandai sebagai ciri mencurigakan",
               key,
             };
           })
         : [
             {
-              title: "Moderate Risk Score",
-              desc: `${counts.safe} safe · ${counts.warning} neutral · ${counts.suspicious} suspicious`,
+              title: "Skor risiko sedang",
+              desc: `${counts.safe} aman · ${counts.warning} netral · ${counts.suspicious} mencurigakan`,
             },
           ];
     renderTimeline(items);
@@ -279,28 +284,28 @@ function renderResult(data) {
 
   // Legitimate / Safe state
   setHeroTone("safe");
-  els.verdictTitle.textContent = "Safe Site";
-  els.heroTitle.textContent = "Legitimate URL";
+  els.verdictTitle.textContent = "Aman!";
+  els.heroTitle.textContent = "Bukan umpan phishing";
   els.heroCopy.textContent =
-    "No phishing signals found. Safe to browse and interact with this page.";
+    "Puffi nggak menemukan tanda phishing. Aman untuk dibuka.";
   els.statusSquircle.innerHTML = ICONS.safe;
-  els.sectionLabel.textContent = "SECURITY CHECKS";
+  els.sectionLabel.textContent = "HASIL PEMERIKSAAN";
 
   const hasSslIssue = suspicious.includes("sslfinal_state");
   renderTimeline([
     {
-      title: "SSL & Domain Identity",
+      title: "Sertifikat & identitas domain",
       desc: hasSslIssue
-        ? "Hostname looks clean · SSL could not be verified locally"
-        : "Trusted certificate · Clean hostname",
+        ? "Domain terlihat bersih · sertifikat belum bisa dicek"
+        : "Sertifikat tepercaya · domain bersih",
     },
     {
-      title: "URL Structure",
-      desc: "No IP host, shortener, or spoofed keywords",
+      title: "Susunan URL",
+      desc: "Tanpa alamat IP, penyingkat link, atau kata palsu",
     },
     {
-      title: "ML Ensemble Analysis",
-      desc: `${counts.safe} safe ${counts.safe === 1 ? "signal" : "signals"} · ${counts.suspicious} suspicious ${counts.suspicious === 1 ? "feature" : "features"}`,
+      title: "Analisis model ML",
+      desc: `${counts.safe} ciri aman · ${counts.suspicious} ciri mencurigakan`,
     },
   ]);
 }
@@ -311,23 +316,23 @@ function renderApiError(url) {
   setHeroTone("danger");
 
   els.domain.textContent = extractHostname(url);
-  els.verdictTitle.textContent = "API Offline";
-  els.heroTitle.textContent = "Cannot Reach Flask Server";
+  els.verdictTitle.textContent = "Server mati";
+  els.heroTitle.textContent = "Puffi belum bisa memeriksa";
   els.heroScore.textContent = "Offline";
   els.heroCopy.textContent =
-    "Start the local Flask server (python app.py on port 5001), then click Rescan.";
+    "Nyalakan server Flask (python app.py di port 5001), lalu klik Cek ulang.";
   els.heroUrl.textContent = url || API_URL;
-  els.statusSquircle.innerHTML = ICONS.danger;
-  els.sectionLabel.textContent = "TROUBLESHOOTING";
+  els.statusSquircle.innerHTML = ICONS.error;
+  els.sectionLabel.textContent = "CARA MEMPERBAIKI";
 
   renderTimeline([
     {
-      title: "Run Backend API",
-      desc: "Execute python app.py inside the project virtual environment.",
+      title: "Jalankan backend",
+      desc: "Jalankan python app.py di virtual environment project.",
     },
     {
-      title: "Verify Endpoint",
-      desc: "Ensure server is listening at http://127.0.0.1:5001/predict.",
+      title: "Cek alamat API",
+      desc: "Pastikan server aktif di http://127.0.0.1:5001/predict.",
     },
   ]);
 }
