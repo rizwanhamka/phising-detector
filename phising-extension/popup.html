@@ -1,52 +1,94 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Phishing Detector</title>
-    <link rel="stylesheet" href="style.css" />
-
-    <!-- font biar lebih modern tapi tetap natural -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600&family=DM+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Poppins:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="style.css" />
   </head>
 
   <body>
-    <div class="container">
-      <div class="header">
-        <div class="title">Phishing Detector</div>
-        <div class="subtitle">Real-time URL analysis</div>
-      </div>
-
-      <div class="card url-card">
-        <div class="label">Current URL</div>
-        <div id="url" class="value mono"></div>
-      </div>
-
-      <div class="grid">
-        <div class="card">
-          <div class="label">Status</div>
-          <div id="status" class="value"></div>
+    <main class="popup">
+      <header class="header">
+        <div class="header-left">
+          <div id="domain" class="domain-eyebrow">Checking tab...</div>
+          <h1 id="verdict-title" class="verdict-title">Scanning</h1>
         </div>
+        <button
+          id="rescan-btn"
+          class="rescan-btn"
+          type="button"
+          aria-label="Rescan URL"
+        >
+          <svg
+            class="rescan-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>Rescan</span>
+        </button>
+      </header>
 
-        <div class="card">
-          <div class="label">Risk</div>
-          <div id="risk" class="value"></div>
+      <section id="hero-card" class="hero hero--neutral" aria-live="polite">
+        <div class="hero-top">
+          <span id="hero-title" class="hero-title">Analyzing URL</span>
+          <span id="hero-score" class="hero-score">—</span>
         </div>
-      </div>
+        <p id="hero-copy" class="hero-copy">
+          Extracting 30 URL features and running ensemble model prediction...
+        </p>
+        <div class="hero-footer">
+          <div id="hero-url" class="hero-url">—</div>
+          <div id="status-squircle" class="status-squircle" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 3V6M12 18V21M4.93 4.93L7.05 7.05M16.95 16.95L19.07 19.07M3 12H6M18 12H21M4.93 19.07L7.05 16.95M16.95 7.05L19.07 4.93"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+        </div>
+      </section>
 
-      <!-- <div class="card">
-        <div class="label">Confidence</div>
-        <div id="confidence" class="value"></div>
-      </div> -->
+      <section class="timeline-section">
+        <h2 id="section-label" class="section-label">SECURITY CHECKS</h2>
+        <div id="timeline-list" class="timeline-list"></div>
+      </section>
 
-      <div class="card details-card">
-        <div class="label">Suspicious Features</div>
-        <div id="details" class="details"></div>
-      </div>
-    </div>
+      <hr class="divider" />
+
+      <form id="manual-form" class="manual-form" autocomplete="off">
+        <input
+          id="manual-url-input"
+          class="manual-input"
+          type="text"
+          placeholder="Check another URL..."
+          aria-label="Enter a URL to scan"
+        />
+        <button id="manual-scan-btn" class="manual-scan-btn" type="submit">
+          Scan
+        </button>
+      </form>
+    </main>
 
     <script src="popup.js"></script>
   </body>
