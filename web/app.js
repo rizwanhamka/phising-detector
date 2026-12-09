@@ -3,7 +3,11 @@
 // Ganti alamat API: index.html?api=https://alamat-lain/predict
 // Tanpa backend (mock): index.html?mock   |   Uji layar error: index.html?mock=error
 const params = new URLSearchParams(location.search);
-const API_URL = params.has('mock') ? null : params.get('api') || 'http://127.0.0.1:5001/predict';
+const isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+const DEFAULT_API = isLocal
+  ? 'http://127.0.0.1:5001/predict'
+  : 'https://riizwnn-phising-detector-api.hf.space/predict';
+const API_URL = params.has('mock') ? null : params.get('api') || DEFAULT_API;
 const MIN_LOADING_MS = 2400;
 
 const $ = (s) => document.querySelector(s);
