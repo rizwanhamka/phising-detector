@@ -1,7 +1,15 @@
+import time
 import pandas as pd
 import gradio as gr
 from fastapi import Request
 from fastapi.responses import JSONResponse
+
+try:
+    import spaces
+    gpu_decorator = spaces.GPU
+except ImportError:
+    def gpu_decorator(fn):
+        return fn
 
 from app import (
     app as flask_app,
@@ -13,6 +21,7 @@ from app import (
 )
 
 
+@gpu_decorator
 def check_url_ui(url: str) -> str:
     """Predict phishing status for the Gradio UI."""
     if not url or not url.strip():
@@ -50,9 +59,11 @@ demo = gr.Interface(
 
 
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", prevent_thread_lock=True)
+    demo.launch(server_name="0.0.0.0", ssr_mode=False, prevent_thread_lock=True)
 
-    @demo.app.post("/predict")
+    fastapi_app = getattr(demo, "app", None) or demo.server.config.app
+
+    @fastapi_app.post("/predict")
     async def predict_proxy(request: Request):
         body = await request.body()
         with flask_app.test_client() as client:
@@ -63,4 +74,10 @@ if __name__ == "__main__":
             )
             return JSONResponse(content=resp.get_json(), status_code=resp.status_code)
 
-    demo.block_thread()
+    try:
+        demo.block_thread()
+    except Exception:
+        pass
+
+    while True:
+        time.sleep(3600)
