@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:5001/predict";
+const API_URL = "https://riizwnn-phising-detector-api.hf.space/predict";
 
 const puffi = (name, alt) =>
   `<img src="puffi/puffi-${name}.svg" alt="${alt}" width="60" height="60">`;
@@ -172,7 +172,7 @@ function setLoadingState(url) {
     },
     {
       title: "Menjalankan model machine learning",
-      desc: "Menilai 30 ciri link lewat Flask API di localhost:5001.",
+      desc: "Menilai 30 ciri link lewat API Hugging Face Space.",
     },
   ]);
 }
@@ -320,19 +320,19 @@ function renderApiError(url) {
   els.heroTitle.textContent = "Puffi belum bisa memeriksa";
   els.heroScore.textContent = "Offline";
   els.heroCopy.textContent =
-    "Nyalakan server Flask (python app.py di port 5001), lalu klik Cek ulang.";
+    "Gagal menghubungi API Hugging Face Space. Cek koneksi internet lalu klik Cek ulang.";
   els.heroUrl.textContent = url || API_URL;
   els.statusSquircle.innerHTML = ICONS.error;
   els.sectionLabel.textContent = "CARA MEMPERBAIKI";
 
   renderTimeline([
     {
-      title: "Jalankan backend",
-      desc: "Jalankan python app.py di virtual environment project.",
+      title: "Cek koneksi internet",
+      desc: "Pastikan browser terhubung ke internet dan Space tidak sedang sleep.",
     },
     {
       title: "Cek alamat API",
-      desc: "Pastikan server aktif di http://127.0.0.1:5001/predict.",
+      desc: "Pastikan endpoint aktif di https://riizwnn-phising-detector-api.hf.space/predict.",
     },
   ]);
 }
