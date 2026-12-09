@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phishing Detector</title>
+  <link rel="icon" href="assets/puffi-detektif.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Gerigi gunung: satu path dari Figma, dicerminkan ke kiri -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="gunung" viewBox="0 0 1444 337" preserveAspectRatio="none">
+      <path id="gunung-kanan" transform="translate(722 0)" fill="currentColor" d="M149.534 170.155L0 242.867V359.195H722V8.0161C722 0.687551 712.965 -2.78379 708.058 2.65932L636.629 81.8899C631.072 88.0542 620.962 82.7222 622.911 74.6546L632.887 33.3572C634.836 25.2896 624.726 19.9576 619.169 26.122L538.039 116.113C532.481 122.277 522.372 116.945 524.321 108.878L532.1 76.6736C533.793 69.6658 526.08 64.1702 520.009 68.0582L358.345 171.589C352.274 175.477 344.561 169.982 346.254 162.974L355.506 124.676C357.198 117.668 349.486 112.173 343.415 116.061L173.347 224.974C168.022 228.384 161.032 224.56 161.032 218.237V177.35C161.032 171.441 154.848 167.571 149.534 170.155Z"/>
+      <use href="#gunung-kanan" transform="translate(1444 0) scale(-1 1)"/>
+    </symbol>
+  </svg>
+
+  <!-- ===== Layar biru: awal, loading, input tidak valid, error server ===== -->
+  <main id="layar" class="layar" data-mode="awal">
+    <nav class="navbar"><img src="assets/puffi-detektif.svg" alt="" width="40" height="40"><span>Phishing Detector</span></nav>
+
+    <div class="panggung">
+      <div class="maskot-wrap">
+        <span class="tanya tanya-1" aria-hidden="true">?</span><span class="tanya tanya-2" aria-hidden="true">?</span>
+        <img id="maskot" class="maskot" src="assets/puffi-detektif.svg" alt="Puffi, maskot Phishing Detector" width="360" height="360">
+      </div>
+
+      <div class="isi">
+        <!-- awal + invalid -->
+        <form id="form" class="blok blok-form" novalidate>
+          <p id="sub" class="sub">Belum yakin link-nya aman?</p>
+          <h1 id="judul" class="judul">Kita bantu periksa</h1>
+          <div class="kartu-input">
+            <svg class="ikon-link" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Tempel link di sini…" aria-label="Link yang mau diperiksa" aria-describedby="pesan-error">
+            <button class="tombol" type="submit">Periksa link</button>
+          </div>
+          <p id="pesan-error" class="pesan-error" role="alert" hidden><b>!</b> Tulis link lengkap, misalnya contoh.com atau https://contoh.com</p>
+        </form>
+
+        <!-- loading -->
+        <div class="blok blok-loading" aria-live="polite">
+          <h2 class="judul-kecil">Puffi lagi memeriksa…</h2>
+          <div class="bar"><div id="bar-isi" class="bar-isi"></div></div>
+          <ol id="tahap" class="tahap">
+            <li>Membaca susunan URL</li>
+            <li>Memeriksa sertifikat HTTPS</li>
+            <li>Mencari domain di DNS</li>
+            <li>Menghitung peluang phishing</li>
+          </ol>
+        </div>
+
+        <!-- error server -->
+        <div class="blok blok-error" role="alert">
+          <h2 class="judul-kecil besar">Puffi belum bisa memeriksa link ini</h2>
+          <p class="teks-error">Server pemeriksa sedang tidak bisa dihubungi. Coba lagi sebentar, link kamu tidak perlu ditempel ulang.</p>
+          <button id="coba-lagi" class="tombol tombol-putih" type="button">Coba lagi</button>
+        </div>
+      </div>
+    </div>
+
+    <svg class="gunung" aria-hidden="true"><use href="#gunung"/></svg>
+    <footer class="footer">Hasil berasal dari model machine learning dan bisa keliru. Tetap cek alamat situs sebelum memasukkan data pribadi.</footer>
+  </main>
+
+  <!-- ===== Halaman hasil ===== -->
+  <div id="hasil" class="hasil" hidden>
+    <header class="hero">
+      <nav class="navbar"><img src="assets/puffi-detektif.svg" alt="" width="40" height="40"><span>Phishing Detector</span></nav>
+      <div class="vonis">
+        <img id="hasil-maskot" class="maskot" src="" alt="" width="320" height="320">
+        <div class="vonis-teks">
+          <p class="sub">Hasil pemeriksaan</p>
+          <h1 id="hasil-judul" class="judul"></h1>
+          <p class="pill-url"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hasil-url"></span></p>
+        </div>
+      </div>
+      <svg class="gunung belakang" aria-hidden="true"><use href="#gunung"/></svg>
+      <svg class="gunung depan" aria-hidden="true"><use href="#gunung"/></svg>
+    </header>
+
+    <section class="konten">
+      <div class="skor">
+        <p id="skor-angka" class="skor-angka"></p>
+        <p class="skor-label">peluang link ini phishing</p>
+        <p id="skor-risiko" class="skor-risiko"></p>
+      </div>
+
+      <div class="tiles">
+        <div class="tile merah"><p>Mencurigakan</p><b id="n-bahaya">0</b></div>
+        <div class="tile kuning"><p>Perlu waspada</p><b id="n-waspada">0</b></div>
+        <div class="tile hijau"><p>Aman</p><b id="n-aman">0</b></div>
+      </div>
+
+      <div class="ciri">
+        <h2 id="ciri-judul"></h2>
+        <div id="grup-bahaya" class="grup"><h3>Mencurigakan</h3><div class="grid"></div></div>
+        <div id="grup-waspada" class="grup"><h3>Perlu diwaspadai</h3><div class="grid"></div></div>
+        <details id="grup-aman" class="grup-aman">
+          <summary><span id="aman-ringkas"></span><span class="tampil">Tampilkan</span></summary>
+          <div class="grid"></div>
+        </details>
+      </div>
+
+      <div id="saran" class="saran">
+        <h2 id="saran-judul"></h2>
+        <ul id="saran-list"></ul>
+      </div>
+
+      <button id="lagi" class="tombol" type="button">Periksa link lain</button>
+    </section>
+    <footer class="footer">Hasil berasal dari model machine learning dan bisa keliru. Tetap cek alamat situs sebelum memasukkan data pribadi.</footer>
+  </div>
+
+  <template id="tpl-kartu">
+    <article class="kartu">
+      <div class="kartu-head"><span class="kartu-ikon"></span><h4></h4></div>
+      <p class="kartu-alasan"></p>
+      <span class="kartu-nilai"></span>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
