@@ -1,7 +1,11 @@
+a2wsgi
+fastapi
 flask
 flask-cors
+gradio
 gunicorn
 joblib
 numpy
 pandas
 scikit-learn==1.8.0
+uvicorn
