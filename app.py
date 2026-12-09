@@ -5,6 +5,7 @@ import pandas as pd
 import numpy as np
 import joblib
 
+import os
 import socket
 import ssl
 import re
@@ -373,6 +374,6 @@ def home():
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
-        port=5001,
-        debug=True
+        port=int(os.environ.get("PORT", 5001)),
+        debug=os.environ.get("FLASK_DEBUG", "true").lower() == "true"
     )
