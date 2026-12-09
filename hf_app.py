@@ -1,9 +1,7 @@
-import os
 import pandas as pd
 import gradio as gr
-import uvicorn
-from a2wsgi import WSGIMiddleware
-from fastapi import FastAPI
+from fastapi import Request
+from fastapi.responses import JSONResponse
 
 from app import (
     app as flask_app,
@@ -47,14 +45,22 @@ demo = gr.Interface(
     inputs=gr.Textbox(label="URL", placeholder="https://example.com"),
     outputs=gr.Textbox(label="Result"),
     title="Phishing Detector API",
-    description="Gradio UI (/ui) + Flask REST API (/predict) for Phishing Detection",
+    description="Gradio UI + Flask REST API (/predict) for Phishing Detection",
 )
-
-api = FastAPI()
-api = gr.mount_gradio_app(api, demo, path="/ui")
-api.mount("/", WSGIMiddleware(flask_app))
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("GRADIO_SERVER_PORT") or os.environ.get("PORT") or 7860)
-    uvicorn.run(api, host="0.0.0.0", port=port)
+    demo.launch(server_name="0.0.0.0", prevent_thread_lock=True)
+
+    @demo.app.post("/predict")
+    async def predict_proxy(request: Request):
+        body = await request.body()
+        with flask_app.test_client() as client:
+            resp = client.post(
+                "/predict",
+                data=body,
+                content_type=request.headers.get("content-type", "application/json"),
+            )
+            return JSONResponse(content=resp.get_json(), status_code=resp.status_code)
+
+    demo.block_thread()
