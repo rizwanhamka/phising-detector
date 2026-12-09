@@ -3,7 +3,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     console.log("Scanning:", tab.url);
 
     try {
-      const response = await fetch("http://127.0.0.1:5000/predict", {
+      const response = await fetch("http://127.0.0.1:5001/predict", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
