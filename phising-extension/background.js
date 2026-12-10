@@ -1,9 +1,11 @@
+const API_URL = "https://riizwnn-phising-detector-api.hf.space/predict";
+
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
-  if (changeInfo.status === "complete") {
+  if (changeInfo.status === "complete" && tab.url && /^https?:\/\//i.test(tab.url)) {
     console.log("Scanning:", tab.url);
 
     try {
-      const response = await fetch("http://127.0.0.1:5001/predict", {
+      const response = await fetch(API_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

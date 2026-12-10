@@ -52,16 +52,17 @@ def url_length(url):
 
 
 def shortening(url):
-    shorteners = [
+    hostname = (urlparse(url).hostname or "").lower()
+    shorteners = {
         "bit.ly",
-        "tinyurl",
+        "tinyurl.com",
         "goo.gl",
         "t.co",
         "rb.gy",
-        "ow.ly"
-    ]
+        "ow.ly",
+    }
 
-    return -1 if any(s in url for s in shorteners) else 1
+    return -1 if any(hostname == s or hostname.endswith("." + s) for s in shorteners) else 1
 
 
 def at_symbol(url):
